@@ -32,8 +32,8 @@ fi
 dnf module disable nodejs -y &>>$LOGFILE
 VALIDATE $? "Disabling default nodejs"
 
-dnf module enable nodejs:20 -y &>>$LOGFILE
-VALIDATE $? "Enabling nodejs:20 version"
+dnf module enable nodejs:24 -y &>>$LOGFILE
+VALIDATE $? "Enabling nodejs:24 version"
 
 dnf install nodejs -y &>>$LOGFILE
 VALIDATE $? "Installing nodejs"
@@ -41,21 +41,22 @@ VALIDATE $? "Installing nodejs"
 id expense &>>$LOGFILE
 if [ $? -ne 0 ]
 then
-    useradd expense &>>$LOGFILE
-    VALIDATE $? "Creating expense user"
+    useradd --system --home /app --shell /sbin/nologin --comment "expense system user" expense &>>$LOGFILE
+    VALIDATE $? "Creating expense system user"
 else
-    echo -e "Expense user already created...$Y SKIPPING $N"
+    echo -e "Expense system user already created...$Y SKIPPING $N"
 fi
 
 mkdir -p /app &>>$LOGFILE
 VALIDATE $? "Creating app directory"
 
-curl -o /tmp/backend.zip https://expense-builds.s3.us-east-1.amazonaws.com/expense-backend-v2.zip &>>$LOGFILE
+curl -o /tmp/backend.tar.gz https://raw.githubusercontent.com/daws-92s/expense-documentation/refs/heads/main/artifacts/expense-backend-v5.tar.gz
+ &>>$LOGFILE
 VALIDATE $? "Downloading backend code"
 
 cd /app
 rm -rf /app/*
-unzip /tmp/backend.zip &>>$LOGFILE
+tar -xzf /tmp/backend.tar.gz &>>"$LOGFILE"
 VALIDATE $? "Extracted backend code"
 
 npm install &>>$LOGFILE
@@ -77,7 +78,7 @@ VALIDATE $? "Enabling backend"
 dnf install mysql -y &>>$LOGFILE
 VALIDATE $? "Installing MySQL Client"
 
-mysql -h db.daws78s.online -uroot -p${mysql_root_password} < /app/schema/backend.sql &>>$LOGFILE
+mysql -h 172.31.40.96 -uroot -p${mysql_root_password} < /app/schema/backend.sql &>>$LOGFILE
 VALIDATE $? "Schema loading"
 
 systemctl restart backend &>>$LOGFILE
