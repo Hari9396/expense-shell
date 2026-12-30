@@ -42,8 +42,10 @@ VALIDATE $? "Removing existing content"
 curl -o /tmp/frontend.tar.gz https://raw.githubusercontent.com/daws-92s/expense-documentation/refs/heads/main/artifacts/expense-frontend-v5.tar.gz &>>$LOGFILE
 VALIDATE $? "Downloading frontend code"
 
-cd /usr/share/nginx/html &>>$LOGFILE
-unzip /tmp/frontend.zip &>>$LOGFILE
+cd /usr/share/nginx/html &>>"$LOGFILE"
+VALIDATE $? "Changing to frontend directory"
+
+tar -xzf /tmp/frontend.tar.gz &>>"$LOGFILE"
 VALIDATE $? "Extracting frontend code"
 
 #check your repo and path
